@@ -24,6 +24,19 @@ The containers are named `coverlib-web` and `coverlib-worker`. Open `http://<thi
 
 There is no login, so keep it on your home network.
 
+### Without Docker (CPU)
+
+For trying it on a laptop. Needs ffmpeg and Python 3.13 or later. The other requirements files are pinned for the container and won't install here.
+
+```
+python3 -m venv venv && . venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-local.txt
+./run-local.sh
+```
+
+Open `http://localhost:8096`. Expect a song to take a few times its own length, and about 4 GB of memory while it transcribes.
+
 ## Learning a song
 
 - **Paste your own lyrics** under **Lyrics**. A whole chord sheet is fine: chord lines and capo notes are skipped, `[SECTION]` names are kept. Your words stay as written and only the timing comes from the recording. Verses that aren't in the recording are shown grey.

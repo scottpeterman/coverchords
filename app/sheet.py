@@ -3,6 +3,7 @@ import re
 from difflib import SequenceMatcher
 
 CHORD = re.compile(r"^[A-G][#b]?(maj|min|m|dim|aug|sus|add|\+|°)*\d*((sus|add|maj|b|#)\d+)*(/[A-G][#b]?)?$")
+HEADER = re.compile(r"^(no )?capo\b|^tuned down a (half|whole) step", re.I)
 FILLER = re.compile(r"^(N\.?C\.?|[|%\-–x\d.:]+)$", re.I)
 
 
@@ -12,16 +13,24 @@ def is_chord_line(line):
 
 
 def parse(text):
-    """Accepts plain lyrics, chords-over-lyrics sheets and [G]inline chords. Chords are dropped."""
+    """Accepts plain lyrics, chords-over-lyrics sheets and ChordPro. Chords are dropped."""
     out = []
     for raw in text.splitlines():
         line = raw.strip()
+        tag = re.match(r"^\{\s*([^:}]+?)\s*(?::\s*(.*?)\s*)?\}$", line)
+        if tag:                                       # ChordPro: comments and start_of_x label sections
+            name = tag[1].lower()
+            if tag[2] and (name in ("c", "comment") or name.startswith("start_of_")) and not HEADER.match(tag[2]):
+                out.append({"section": tag[2]})
+            elif name.startswith("start_of_"):
+                out.append({"section": name[9:].replace("_", " ").capitalize()})
+            continue
         head = re.match(r"^\[([^\]]+)\]\s*(\([^)]*\))?$", line)
         if head and not CHORD.match(head[1]):
             out.append({"section": head[1]})
             continue
         line = re.sub(r"\[([^\]]+)\]", lambda m: "" if CHORD.match(m[1]) else m[0], line)
-        if (not re.search(r"\w", line) or is_chord_line(line) or re.match(r"^capo\b", line, re.I)
+        if (not re.search(r"\w", line) or is_chord_line(line) or HEADER.match(line)
                 or re.search(r"\b[A-G][#b]?m?\s*=\s*[A-G]", line)):
             continue
         out.append({"words": line.split()})

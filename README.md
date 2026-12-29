@@ -45,7 +45,7 @@ Open `http://localhost:8096`. Expect a song to take a few times its own length, 
 - **Speed** slows the song without changing pitch. **Loop** repeats the lines or bars you tap.
 - A faded chord is one still ringing from the line before.
 - **Show bars**, then **Fix chords**, corrects a chord. Fixes are kept if you find the chords again.
-- **Chord sheet** copies or downloads the result as chords over lyrics.
+- **Export chord sheet** copies or downloads the result as plain text with chords above the lyrics, or as ChordPro. Both paste straight into CouchGuitar; set its Format to match.
 
 If the count feels wrong, open **Timing and detection**: change the tempo to half speed, or move the bar lines by a beat. That reruns only the chords.
 

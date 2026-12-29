@@ -29,7 +29,7 @@ main{padding-top:14px!important;padding-bottom:40vh!important}
 <div id="tools" hidden>
 <details id="ly"><summary>Lyrics</summary><p class="mut">Paste your own lyrics or chord sheet, or correct what was heard. Your words are kept as written and timed to the singing. Put section names in [brackets].</p>
 <textarea id="text" aria-label="Lyrics" spellcheck="false"></textarea><p class="row"><button id="savely" class="go">Save lyrics</button><button id="heard">Start over from what was heard</button></p></details>
-<details><summary>Chord sheet</summary><p class="row"><button id="copy">Copy</button><button id="dl">Download .txt</button></p><pre id="out" style="overflow:auto;font-size:13px"></pre></details>
+<details><summary>Export chord sheet</summary><p class="row"><select id="fmt" aria-label="Format"><option value="txt">Plain text (chords above lyrics)</option><option value="cho">ChordPro</option></select><button id="copy" class="go">Copy</button><button id="dl">Download</button></p><p class="mut" id="fields"></p><pre id="out" style="overflow:auto;font-size:13px"></pre></details>
 <details><summary>Timing and detection</summary><div class="row">
 <label>Tempo <select id="half"><option value="auto">decide for me</option><option value="0">as counted</option><option value="1">half speed</option></select></label>
 <label>Near <input id="bpm" type="number" min="30" max="300" style="width:90px" placeholder="BPM"></label>
@@ -73,7 +73,7 @@ function draw(){$('info').textContent=`${kn(0)}, ${Math.round(AN.tempo)} BPM${AN
    if(it.tail){const s=el('span','w');s.append(chordTag(it.tail),el('span','','\u00a0'));l.append(s)}}
   if(!it.unheard){const u=units.length;units.push({s:it.start,e:it.until,el:l});l.onclick=()=>tap(u)}$('sheet').append(l)});
  cells=[];$('bars').replaceChildren();boxes=AN.bars.map((b,i)=>{const e=el('div','bar');b.forEach((x,j)=>{const s=el('span','b',!j||!same(AN.chords[x],AN.chords[x-1])?nm(AN.chords[x]):'');s.dataset.x=x;cells[x]=s;e.append(s)});e.onclick=ev=>tapBar(i,ev);$('bars').append(e);return e});
- barOf=[];AN.bars.forEach((b,i)=>b.forEach(x=>barOf[x]=i));$('out').textContent=text();lastBeat=lastUnit=lastWord=-1;marks();show()}
+ barOf=[];AN.bars.forEach((b,i)=>b.forEach(x=>barOf[x]=i));drawExport();lastBeat=lastUnit=lastWord=-1;marks();show()}
 let barOf=[];
 function show(){$('sheet').hidden=view!=='sheet';$('barsview').hidden=view==='sheet';$('toggle').textContent=view==='sheet'?'Show bars':'Show lyrics'}
 const barStart=i=>Math.max(0,AN.beats[AN.bars[i][0]]),barEnd=i=>i+1<AN.bars.length?barStart(i+1):AN.duration;
@@ -89,11 +89,19 @@ async function tapBar(i,ev){if(mode==='loop')return loopTap(barStart(i),barEnd(i
  const none=/^n/i.test(t.trim()),v=none?null:parse(t);if(!none&&!v){$('hint').textContent=`"${t}" is not a chord name.`;return}
  let k=x;while(k<AN.chords.length&&same(AN.chords[k],old))k++;
  try{await api('/api/song/'+ID,{fix:[AN.beats[x],k<AN.beats.length?AN.beats[k]:AN.duration+1,v]});await load()}catch(e){$('hint').textContent='Not saved: '+e.message}}
-function text(){const L=[D.title+(D.artist?' - '+D.artist:''),'',`${setup(choice).toUpperCase()} — ${kn(shift)} shapes (sounds in ${kn(0)})`];const seen=[];AN.chords.forEach(c=>{if(c&&!seen.some(x=>same(x,c)))seen.push(c)});
- if(shift%12)L.push('  '+seen.map(c=>nm(c)+' = '+nm(c,0)).join('    '));L.push(`${Math.round(AN.tempo)} BPM, ${AN.per_bar} beats per bar`);
- D.sheet.forEach((it,i)=>{if(it.section){L.push('',`[${it.section}]`);return}if(it.play){L.push('',it.play.map(p=>nm(p[1])).join('  '),'');return}
-  let c='',w='';const later=it.tail||it.words.some((x,i)=>i&&x.c);it.words.forEach(x=>{if(x.c&&!(x.held&&x.c.length===1&&later)){const n=x.c.map(y=>nm(y)).join(' ');if(c&&c.length>=w.length)w=w.trimEnd()+' '.repeat(c.length+1-w.trimEnd().length);c=c.padEnd(w.length)+n}w+=x.w+' '});
-  if(it.tail)c=c.padEnd(Math.max(w.length,c.length+1))+it.tail.map(y=>nm(y)).join('  ');if(c)L.push(c);L.push(w.trimEnd())});return L.join('\n').replace(/\n{3,}/g,'\n\n')+'\n'}
+// A chord still ringing from the line before is left out unless the line has no other chord.
+const shown=(it,w)=>w.c&&!(w.held&&w.c.length===1&&(it.tail||it.words.some((x,i)=>i&&x.c)));
+function plainText(){const L=[`${setup(choice).toUpperCase()} — ${kn(shift)} shapes (sounds in ${kn(0)})`],seen=[];AN.chords.forEach(c=>{if(c&&!seen.some(x=>same(x,c)))seen.push(c)});
+ if(shift%12)L.push('  '+seen.map(c=>nm(c)+' = '+nm(c,0)).join('    '));L.push('');
+ D.sheet.forEach(it=>{if(it.section){L.push('',`[${it.section}]`);return}if(it.play){L.push('',it.play.map(p=>nm(p[1])).join('  '),'');return}
+  let c='',w='';it.words.forEach(x=>{if(shown(it,x)){const n=x.c.map(y=>nm(y)).join(' ');if(c&&c.length>=w.length)w=w.trimEnd()+' '.repeat(c.length+1-w.trimEnd().length);c=c.padEnd(w.length)+n}w+=x.w+' '});
+  if(it.tail)c=c.padEnd(Math.max(w.length,c.length+1))+it.tail.map(y=>nm(y)).join('  ');if(c)L.push(c);L.push(w.trimEnd())});return L.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'}
+function chordPro(){const v=t=>String(t).replace(/[{}\r\n]+/g,' ').trim(),br=c=>`[${nm(c)}]`,L=[`{title: ${v(D.title)}}`];if(D.artist)L.push(`{artist: ${v(D.artist)}}`);
+ L.push(`{key: ${shapeKey()}}`);if(choice.capo)L.push(`{capo: ${choice.capo}}`);L.push(`{tempo: ${Math.round(AN.tempo)}}`);if(choice.down)L.push(`{comment: ${setup(choice)}}`);L.push('');
+ D.sheet.forEach(it=>{if(it.section){L.push('',`{comment: ${v(it.section)}}`);return}if(it.play){L.push('',it.play.map(p=>br(p[1])).join(' '),'');return}
+  let l=it.words.map(x=>(shown(it,x)?x.c.map(br).join(''):'')+x.w).join(' ');if(it.tail)l+=' '+it.tail.map(br).join(' ');L.push(l)});return L.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'}
+const shapeKey=()=>spell(...keyAt(shift))[keyAt(shift)[0]]+(AN.key[1]==='minor'?'m':'');
+function drawExport(){$('out').textContent=$('fmt').value==='cho'?chordPro():plainText();$('copy').textContent='Copy';$('fields').textContent=`Key ${shapeKey()}, tempo ${Math.round(AN.tempo)}. Uses the capo or tuning chosen at the top.`}
 const at=(arr,t,f)=>{let lo=-1,hi=arr.length-1;while(lo<hi){const m=(lo+hi+1)>>1;f(arr[m])<=t?lo=m:hi=m-1}return lo};
 function keep(e){const r=e.getBoundingClientRect(),h=$('bar').offsetHeight;if(!A.paused&&(r.top<h||r.bottom>innerHeight-90))scrollTo({top:scrollY+r.top-h-20,behavior:'smooth'})}
 function tick(){if(AN&&units){let t=A.currentTime;if(loop&&!A.paused&&(t>=loop[1]-.02||t<loop[0]-.3))A.currentTime=t=loop[0];
@@ -118,7 +126,8 @@ act('savet',async()=>{await api('/api/song/'+ID,{title:$('t').value,artist:$('ar
 act('del',async()=>{if(confirm('Delete this song, its stems and your edits?')){await api('/api/song/'+ID,null,'DELETE');location='/'}});
 // Clipboard access needs https or localhost, so fall back to selecting the text.
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copied'}catch(e){getSelection().selectAllChildren($('out'));$('copy').textContent=document.execCommand('copy')?'Copied':'Selected'}};
-$('dl').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([$('out').textContent],{type:'text/plain'}));l.download=D.title+'.txt';l.click()};
+$('fmt').onchange=()=>{drawExport();try{localStorage.setItem('fmt',$('fmt').value)}catch(e){}};try{$('fmt').value=localStorage.getItem('fmt')||'txt'}catch(e){}
+$('dl').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([$('out').textContent],{type:'text/plain'}));l.download=D.title.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/ +/g,' ').trim()+'.'+$('fmt').value;l.click()};
 let was=null;window.onStatus=s=>{const j=s.jobs.find(j=>j.id===ID),k=j?j.status:'';if(j&&$('prog')&&j.step)$('prog').textContent=`${j.step}${j.pct?' '+Math.round(j.pct)+'%':''}`;
  const key=k+(j?.step||'');if(was!==null&&was!==key&&!(($('ly').open)&&k))load();was=key};
 load();requestAnimationFrame(tick);

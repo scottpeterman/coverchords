@@ -43,6 +43,14 @@ class Parse(unittest.TestCase):
         self.assertTrue(sheet.is_chord_line("G  D/F#  Em7  Cadd9 | Bbmaj7 F#m7b5"))
 
 
+    def test_reads_back_exports(self):
+        text = "TUNED DOWN A HALF STEP — E minor shapes (sounds in D# minor)\n  Em = D#m\n\n[Verse]\nEm   C\nHello river"
+        pro = "{title: X}\n{key: Em}\n{comment: Tuned down a half step}\n[Em] [C]\n{comment: Verse}\n[Em]Hello [C]river\n{soc}\n{start_of_bridge}"
+        want = [{"section": "Verse"}, {"words": ["Hello", "river"]}]
+        self.assertEqual(sheet.parse(text), want)
+        self.assertEqual(sheet.parse(pro), want + [{"section": "Bridge"}])
+
+
 class Align(unittest.TestCase):
     def test_clip_lands_on_first_chorus(self):
         words = heard("walking down a gravel road carrying heavy load sing it to the river")

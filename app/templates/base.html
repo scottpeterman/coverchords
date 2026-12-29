@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Cover Library{% endblock %}</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f4ef;--fg:#23201b;--mut:#6d665a;--card:#fff;--line:#d9d3c6;--hot:#a8431f;--loop:#f3dfc9}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1916;--fg:#ece7dc;--mut:#a39b8c;--card:#26231f;--line:#3d3932;--hot:#ee8a5c;--loop:#44311f}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+a{color:var(--hot)}.in{max-width:980px;margin:auto;padding:0 16px}.mut{color:var(--mut);font-size:14px}
+nav{border-bottom:1px solid var(--line)}nav .in{display:flex;gap:16px;align-items:center;min-height:46px;flex-wrap:wrap}
+nav b a{color:var(--fg);text-decoration:none}#job{margin-left:auto}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;min-height:38px}
+button{cursor:pointer}button[aria-pressed=true]{border-color:var(--hot);color:var(--hot)}button.go{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+h1{font-size:20px;margin:0}.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+</style>{% block head %}{% endblock %}</head><body>
+<nav><div class="in"><b><a href="/">Cover Library</a></b><span id="job" class="mut" aria-live="polite"></span></div></nav>
+{% block body %}{% endblock %}
+<script>
+const $=i=>document.getElementById(i);
+const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const spell=(k,m)=>(m==='minor'?[2,7,0,5,10]:[5,10,3,8,1]).includes(k)?FL:SH;
+async function api(url,body,method='POST'){const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({error:'HTTP '+r.status}));if(!r.ok)throw Error(j.error||'HTTP '+r.status);return j}
+async function poll(){try{const s=await(await fetch('/api/status')).json(),r=s.jobs.find(j=>j.status==='running');
+ $('job').textContent=!s.online?'Worker offline':r?`${r.title}: ${r.step||'starting'}${r.pct?' '+Math.round(r.pct)+'%':''}${s.jobs.length>1?`, ${s.jobs.length-1} waiting`:''}`:s.jobs.length?`${s.jobs.length} waiting`:'';
+ window.onStatus&&onStatus(s)}catch(e){}}
+setInterval(poll,2500);addEventListener('load',poll);
+</script>{% block script %}{% endblock %}</body></html>

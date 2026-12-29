@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block head %}<style>
+#drop{border:2px dashed var(--line);border-radius:8px;padding:22px;text-align:center;margin:18px 0}#drop.over{border-color:var(--hot)}
+.song{display:flex;gap:12px;align-items:baseline;padding:11px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}.song a{font-weight:600;text-decoration:none}
+.song .r{margin-left:auto}form{display:flex;gap:8px}form input{flex:1;min-width:0}
+</style>{% endblock %}
+{% block body %}<div class="in">
+<div id="drop"><p style="margin:0 0 10px">Drop songs here</p><button id="pick" class="go">Choose files</button>
+<input id="files" type="file" multiple accept="{{ exts }},audio/*" hidden><div id="up" class="mut" aria-live="polite"></div></div>
+<form><input name="q" type="search" value="{{ q }}" placeholder="Title, artist or lyrics" aria-label="Search"><button>Search</button></form>
+{% for s in songs %}<div class="song"><a href="/song/{{ s.id }}">{{ s.title }}</a><span class="mut">{{ s.artist or '' }}</span>
+<span class="mut r" {% if s.key %}data-k="{{ s.key[0] }}" data-m="{{ s.key[1] }}" data-t="{{ s.tempo }}"{% endif %}>{% if s.status != 'done' %}{{ s.status }}{% endif %}</span></div>
+{% else %}<p class="mut">{{ 'No songs match.' if q else 'No songs yet.' }}</p>{% endfor %}</div>{% endblock %}
+{% block script %}<script>
+document.querySelectorAll('[data-k]').forEach(e=>{const k=+e.dataset.k;e.textContent=`${spell(k,e.dataset.m)[k]} ${e.dataset.m}, ${e.dataset.t} BPM ${e.textContent}`});
+async function send(files){const bad=[];let last;for(const f of files){$('up').textContent='Uploading '+f.name+'…';
+ try{const r=await fetch('/api/upload?name='+encodeURIComponent(f.name),{method:'PUT',body:f}),j=await r.json();if(!r.ok)throw Error(j.error);last=j.id}catch(e){bad.push(f.name+': '+e.message)}}
+ if(bad.length){$('up').textContent=bad.join('. ');return}if(files.length===1)location='/song/'+last;else location.reload()}
+$('pick').onclick=()=>$('files').click();$('files').onchange=e=>send([...e.target.files]);
+const d=$('drop');d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+d.ondrop=e=>{e.preventDefault();d.classList.remove('over');send([...e.dataTransfer.files])};
+</script>{% endblock %}

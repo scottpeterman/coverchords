@@ -19,7 +19,7 @@ services:
       DEVICE: ${DEVICE:-cuda}
       WHISPER_MODEL: ${WHISPER_MODEL:-large-v3}
       COMPUTE_TYPE: ${COMPUTE_TYPE:-float16}
-      LANGUAGE: ${LANGUAGE-en}
+      LANGUAGE: ${SONG_LANGUAGE-en}
     volumes:
       - ./data:/data
     restart: unless-stopped

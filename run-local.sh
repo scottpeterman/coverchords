@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 command -v ffmpeg >/dev/null || { echo "ffmpeg is required: sudo apt install ffmpeg"; exit 1; }
-export DEVICE="${DEVICE:-cpu}" LANGUAGE="${LANGUAGE_CODE:-en}"
+export DEVICE="${DEVICE:-cpu}" LANGUAGE="${SONG_LANGUAGE:-en}"
 python -m app.worker &
 worker=$!
 trap 'kill $worker 2>/dev/null || true' EXIT

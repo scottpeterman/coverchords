@@ -128,7 +128,7 @@ Back up `data/songs.db` and `data/songs/`.
 | `WEB_PORT` | 8096 | needs `docker compose up -d` |
 | `COMPUTE_TYPE` | float16 | `int8_float16` uses less GPU memory |
 | `WHISPER_MODEL` | large-v3 | |
-| `LANGUAGE` | en | empty detects it per song |
+| `SONG_LANGUAGE` | en | empty detects it per song |
 
 If a step fails for lack of GPU memory, unload the Ollama model and press **Try again**. Finished steps aren't repeated.
 

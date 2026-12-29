@@ -23,13 +23,13 @@ main{padding-top:14px!important;padding-bottom:40vh!important}
 <div id="player" hidden><div class="now"><span id="cur">-</span><span id="next"></span></div>
 <audio id="a" controls preload="metadata"></audio>
 <div class="row"><select id="mix" aria-label="What you hear"></select><select id="speed" aria-label="Speed"></select><select id="shape" aria-label="Capo and tuning"></select>
-<button id="loop" aria-pressed="false">Loop</button><button id="toggle"></button></div></div>
+<button id="loop" aria-pressed="false">Loop</button><button id="toggle"></button><button id="goexp">Export</button></div></div>
 <div class="mut" id="hint" aria-live="polite"></div></div></div>
 <main class="in"><div id="wait"></div><div id="sheet"></div><div id="barsview" hidden><p class="row"><button id="fix" aria-pressed="false">Fix chords</button><button id="unfix" hidden>Undo all fixes</button></p><div id="bars"></div></div>
 <div id="tools" hidden>
 <details id="ly"><summary>Lyrics</summary><p class="mut">Paste your own lyrics or chord sheet, or correct what was heard. Your words are kept as written and timed to the singing. Put section names in [brackets].</p>
 <textarea id="text" aria-label="Lyrics" spellcheck="false"></textarea><p class="row"><button id="savely" class="go">Save lyrics</button><button id="heard">Start over from what was heard</button></p></details>
-<details><summary>Export chord sheet</summary><p class="row"><select id="fmt" aria-label="Format"><option value="txt">Plain text (chords above lyrics)</option><option value="cho">ChordPro</option></select><button id="copy" class="go">Copy</button><button id="dl">Download</button></p><p class="mut" id="fields"></p><pre id="out" style="overflow:auto;font-size:13px"></pre></details>
+<details id="exp"><summary>Export chord sheet</summary><p class="row"><select id="fmt" aria-label="Format"><option value="txt">Plain text (chords above lyrics)</option><option value="cho">ChordPro</option></select><button id="copy" class="go">Copy</button><button id="dl">Download</button></p><p class="mut" id="fields"></p><pre id="out" style="overflow:auto;font-size:13px"></pre></details>
 <details><summary>Timing and detection</summary><div class="row">
 <label>Tempo <select id="half"><option value="auto">decide for me</option><option value="0">as counted</option><option value="1">half speed</option></select></label>
 <label>Near <input id="bpm" type="number" min="30" max="300" style="width:90px" placeholder="BPM"></label>
@@ -127,6 +127,7 @@ act('del',async()=>{if(confirm('Delete this song, its stems and your edits?')){a
 // Clipboard access needs https or localhost, so fall back to selecting the text.
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copied'}catch(e){getSelection().selectAllChildren($('out'));$('copy').textContent=document.execCommand('copy')?'Copied':'Selected'}};
 $('fmt').onchange=()=>{drawExport();try{localStorage.setItem('fmt',$('fmt').value)}catch(e){}};try{$('fmt').value=localStorage.getItem('fmt')||'txt'}catch(e){}
+$('goexp').onclick=()=>{$('exp').open=true;scrollTo({top:scrollY+$('exp').getBoundingClientRect().top-$('bar').offsetHeight-12,behavior:'smooth'})};
 $('dl').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([$('out').textContent],{type:'text/plain'}));l.download=D.title.replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/ +/g,' ').trim()+'.'+$('fmt').value;l.click()};
 let was=null;window.onStatus=s=>{const j=s.jobs.find(j=>j.id===ID),k=j?j.status:'';if(j&&$('prog')&&j.step)$('prog').textContent=`${j.step}${j.pct?' '+Math.round(j.pct)+'%':''}`;
  const key=k+(j?.step||'');if(was!==null&&was!==key&&!(($('ly').open)&&k))load();was=key};

@@ -1,0 +1,10 @@
+# Running without Docker, on the CPU, with a current Python. One environment is enough here.
+# requirements.txt and requirements-stems.txt are pinned for the container's Python 3.12 instead.
+# On Linux, install the smaller CPU build of PyTorch first (see README).
+flask>=3.1
+waitress>=3.0
+librosa>=1.0
+soundfile>=0.13
+faster-whisper>=1.2.1
+demucs>=4.1
+numpy>=2.1

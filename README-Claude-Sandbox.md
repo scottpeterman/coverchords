@@ -13,3 +13,5 @@
 - Jinja reads `{` followed by `#` as a comment. In inline CSS write `{ #id`.
 - Whisper on singing: use the vocal stem, `vad_filter=False`, no prompt. With sermonlib's settings on a full mix it only repeats the prompt.
 - requirements files are fully pinned on purpose. Demucs 4.1.0 doesn't declare numpy on Linux.
+- `requirements-local.txt` and `run-local.sh` are the no-Docker path. Tested on Python 3.13 and 3.14 with one environment.
+- faster-whisper 1.2.1 can't open files itself with current PyAV (`metadata_errors`), so `lyrics.py` decodes with ffmpeg and passes samples.

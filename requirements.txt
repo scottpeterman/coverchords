@@ -1,0 +1,36 @@
+# Main environment: web, chords and Whisper. The Whisper/CUDA 12 pins are the set proven in sermonlib.
+# numba and scikit-learn come in through librosa.
+av==13.1.0
+blinker==1.9.0
+certifi==2026.11.20
+charset_normalizer==3.5.3
+click==8.5.1
+ctranslate2==4.5.0
+faster_whisper==1.1.1
+filelock==4.3.0
+flask==3.1.0
+flatbuffers==25.12.19
+fsspec==2026.9.0
+hf_xet==1.8.0
+huggingface_hub==0.36.2
+idna==3.20
+itsdangerous==2.2.0
+jinja2==3.1.6
+markupsafe==3.0.4
+numpy==2.5.5
+nvidia_cublas_cu12==12.4.5.8
+nvidia_cudnn_cu12==9.1.0.70
+onnxruntime==1.32.0
+packaging==26.3
+protobuf==7.36.2
+pyyaml==6.0.4
+requests==2.32.3
+setuptools==84.2.1
+tokenizers==0.23.3
+tqdm==4.70.1
+typing_extensions==4.16.0
+urllib3==2.8.0
+waitress==3.0.2
+werkzeug==3.1.9
+librosa==1.0.1
+soundfile==0.14.0
